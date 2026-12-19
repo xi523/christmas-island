@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>给X的圣诞小岛</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./island.css" />
+<link rel="stylesheet" href="./mobile.css"></head>
+<body data-font="literary" class="on-island starting">
+  <div id="sky" aria-hidden="true"></div>
+  <div class="paper-grain-overlay" aria-hidden="true"></div>
+
+  <section id="island" aria-label="给X的圣诞小岛">
+
+    <div id="world" aria-label="上下左右拖动小岛，点击雪地行走，点击小屋读信，点击树顶星或按数字 4 近看星饰"></div>
+    <div id="load" role="status">正在点亮四间雪屋…</div><div id="pins"></div>
+    <div class="island-title">
+      <h1>给X的圣诞小岛</h1>
+      <div><i></i>Merry Christmas<i></i></div>
+    </div>
+    <button id="stamps" type="button" aria-live="polite" disabled>
+      <svg viewBox="0 0 32 24" width="24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="2" width="30" height="21" rx="3"/><path d="M2 4l14 11L30 4M2 21l10-9m18 9L20 12"/></svg>
+      <span id="count">0 / 4</span>
+      <svg class="replay-mark" viewBox="0 0 24 24" width="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>
+    </button>
+    <div id="wish-actions" hidden>
+      <button id="wish-back" type="button">← 返回小岛</button>
+      <button id="wish-replay" type="button" aria-label="重播祝福" title="重播祝福"><svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
+    </div>
+    <canvas id="wish-snow" aria-hidden="true" hidden></canvas>
+    <div id="winter-wish" role="status" hidden>
+      <div class="wish-crest" aria-hidden="true">
+        <svg viewBox="-40 -40 80 80" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+          <defs><path id="ice-ray" d="M0 0V-34M-7 -28L0 -21L7 -28M-10 -22L0 -13L10 -22M0 -8L6 -11L0 -17L-6 -11Z"/></defs>
+          <use href="#ice-ray"/><use href="#ice-ray" transform="rotate(60)"/><use href="#ice-ray" transform="rotate(120)"/><use href="#ice-ray" transform="rotate(180)"/><use href="#ice-ray" transform="rotate(240)"/><use href="#ice-ray" transform="rotate(300)"/>
+        </svg>
+      </div>
+      <span>在这个很大的世界里，</span><span>有一座小岛，只为你下雪。</span></div>
+    <div id="island-actions">
+      <button id="sound" type="button" title="圣诞配乐" aria-label="圣诞配乐" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="21" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"><path d="M8 18V6l12-3v12M8 9l12-3"/><g fill="currentColor"><ellipse cx="5" cy="18" rx="3" ry="2.3"/><ellipse cx="17" cy="15" rx="3" ry="2.3"/></g></svg>
+      </button>
+      <button id="compose" type="button" aria-label="写给朋友" title="写给朋友">
+        <svg viewBox="0 0 24 24" width="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M13 5H5Q3 5 3 7V19Q3 21 5 21H17Q19 21 19 19V12M9 12L18 3Q19 2 20 3L21 4Q22 5 21 6L12 15L8 16Z"/></svg><span>写给朋友</span>
+      </button>
+    </div>
+    <nav id="angles" aria-label="切换视角">
+      <button type="button" data-view="low" title="低角度" aria-label="低角度"><svg viewBox="0 0 24 24"><path d="M2 18h20M4 18v-7l5-5 5 5v7m-7 0v-4h3v4m6-5 3-6 3 6h-6m3 0v5"/></svg></button>
+      <button type="button" data-view="home" title="恢复初始视角" aria-label="恢复初始视角"><svg viewBox="0 0 24 24"><path d="M12 2 22 7l-10 5L2 7Z M2 7v10l10 5 10-5V7M12 12v10"/></svg></button>
+      <button type="button" data-view="top" title="俯瞰小岛" aria-label="俯瞰小岛"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="8"/><path d="M4 12h16M12 4c-6 3-6 13 0 16 6-3 6-13 0-16Z"/></svg></button>
+    </nav>
+    <div id="explore">
+      <button id="zoom" type="button" aria-pressed="false"><span>进入小岛</span><svg width="24" viewBox="0 0 26 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8H25L18 2M25 8L18 14"/></svg></button>
+    </div>
+  </section>
+
+  <!-- Minimalist Gallery Header -->
+  <header class="studio-header">
+    <button id="return-island" type="button">← 返回小岛</button>
+  </header>
+
+  <!-- Main Centered Physical 3D Folding Card Stage -->
+  <main class="stage" id="stage">
+    <div class="card-viewport" id="card-viewport">
+      <!-- Real-time ambient studio table shadow underneath the standing/open card -->
+      <div class="card-table-shadow" id="card-table-shadow" aria-hidden="true"></div>
+
+      <div class="card-shuffle-wrap" id="card-shuffle-wrap">
+        <div class="card-assembly" id="card-assembly">
+          <div class="card-spine-edge" aria-hidden="true"></div>
+
+          <!-- INSIDE RIGHT PAGE (Cream Stationery Sheet + Dynamic Cast Shadow) -->
+          <section class="card-inside-right" aria-label="圣诞信笺内页">
+            <div class="inner-right-cast-shadow" id="inner-right-cast-shadow" aria-hidden="true"></div>
+            <div class="letter-sheet">
+              <div class="letter-meta">
+                <span id="letter-meta-title">Merry Christmas · Dec 25, 2026</span>
+                <button class="letter-close-btn" id="letter-close-btn" type="button" title="合上贺卡">合上 ↩</button>
+              </div>
+
+              <div class="letter-body-wrap" id="letter-body-wrap" title="点击立刻显示全文">
+                <div class="letter-to" id="letter-to">Dear Friend,</div>
+                <div class="letter-message"><span id="letter-text"></span><span class="letter-cursor" id="letter-cursor"></span></div>
+                <div class="letter-sign" id="letter-sign">— From my little window to yours</div>
+              </div>
+
+              <div class="letter-footer">
+                <span class="gold-star-emblem" aria-hidden="true">✦</span>
+                <button class="inline-customize-btn" id="inline-customize-btn" type="button">写一封送给 TA →</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- SPRING-DRIVEN 3D FOLDING COVER LEAF -->
+          <div class="card-front-leaf" id="card-front-leaf">
+            <!-- Front Cover Face -->
+            <section class="card-face card-front" id="card-front" aria-label="雾面圣诞贺卡封面">
+              <div class="face-light-shade" id="front-light-shade" aria-hidden="true"></div>
+
+              <div class="window-frame" id="window-frame">
+                <canvas class="window-layer" id="scene-canvas"></canvas>
+                <canvas class="window-layer" id="outdoor-canvas"></canvas>
+                <canvas class="window-layer" id="frost-canvas"></canvas>
+                <canvas class="window-layer" id="droplet-canvas"></canvas>
+                <div class="window-mullions" aria-hidden="true"></div>
+                <div class="window-glass-sheen" aria-hidden="true"></div>
+                <div class="wipe-cursor" id="wipe-cursor" aria-hidden="true"></div>
+              </div>
+
+              <!-- Visible Artisanal Right Paper Pull-Tab (Grab Left or Click to Open!) -->
+              <button class="card-open-edge" id="card-open-edge" type="button" aria-label="向左拉或点击翻开贺卡" title="按住向左拉，或轻点翻开贺卡">
+                <span class="card-open-edge-hint">翻开</span>
+              </button>
+
+              <footer class="card-front-footer">
+                <span class="card-caption" id="card-caption">No. 01 · 雪夜白猫与提灯</span>
+                <button class="wax-seal-btn" id="wax-seal-btn" type="button" title="按住向左掀开，或点击翻开贺卡">
+                  <span id="wax-seal-label">翻开来信</span>
+                  <span class="wax-seal-disc" aria-hidden="true">✦</span>
+                </button>
+              </footer>
+            </section>
+
+            <!-- Back Face of Folding Cover = Inner Left V-Wing (Grab & Pull Right to Physically Close!) -->
+            <section class="card-face card-inside-left" id="card-inside-left" aria-label="贺卡左侧插画内页">
+              <div class="face-light-shade" id="inner-left-light-shade" aria-hidden="true"></div>
+              <button class="left-close-tab" id="left-close-tab" type="button" aria-label="向右拉或点击合上贺卡" title="按住向右拉，或轻点合上贺卡">
+                <span class="left-close-tab-hint">合上</span>
+              </button>
+              <canvas id="inner-left-canvas"></canvas>
+              <p class="inner-left-poem" id="inner-left-poem">May the snow outside soften every quiet night.</p>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Minimalist Floating Dock with Miniature Tilted Card Thumbnails (@ann_nnng style!) -->
+  <nav class="control-dock" aria-label="贺卡控制栏">
+    <div class="thumb-rail" id="thumb-rail" aria-label="切换圣诞贺卡"></div>
+    <div class="dock-divider" aria-hidden="true"></div>
+    <button class="dock-btn" id="btn-toggle-card" type="button" title="翻开或合上贺卡 (O)">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M9 4h11v16H9z"></path>
+        <path d="M9 4 3.5 6.5v15.5L9 20"></path>
+      </svg>
+      <span id="btn-toggle-card-label">翻开贺卡</span>
+    </button>
+    <button class="dock-btn" id="btn-breath" type="button" title="给玻璃哈一口气重新起雾">
+      <span>🌬️</span><span>哈一口气</span>
+    </button>
+    <div class="dock-divider" aria-hidden="true"></div>
+    <button class="dock-btn" id="btn-font" type="button" title="切换文艺手写体与软萌卡通体">
+      <span>Aa</span><span id="btn-font-label">文艺手写</span>
+    </button>
+    <button class="dock-btn" id="btn-music" type="button" title="开启或关闭圣诞音乐盒与冬夜风雪声">
+      <span>🎵</span><span id="btn-music-label">音乐盒</span>
+    </button>
+    <button class="dock-btn" id="btn-customize" type="button" title="写下祝福，生成贺卡图片">
+      <span>✒️</span><span>写给 TA</span>
+    </button>
+    <button class="dock-btn" id="btn-pure" type="button" title="纯净录屏模式 (H)">
+      <span>✨</span><span>录屏</span>
+    </button>
+  </nav>
+
+  <button id="read-large" type="button">放大读信</button>
+  <dialog id="reader" aria-label="放大读信">
+    <form method="dialog"><button aria-label="关闭大字版">×</button></form>
+    <p id="reader-to"></p><p id="reader-text"></p><p id="reader-sign"></p>
+  </dialog>
+  <button class="pure-exit-hint" id="pure-exit-hint" type="button">退出纯净模式 (H)</button>
+
+  <!-- Customize & Share Stationery Modal -->
+  <div class="modal-backdrop" id="customize-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">写给朋友的圣诞信</h2>
+        <button class="modal-close" id="modal-close" type="button" aria-label="关闭">×</button>
+      </div>
+      <form id="customize-form">
+        <div class="field-group">
+          <label class="field-label" for="island-name">朋友的名字（留空显示 X）</label>
+          <input class="field-input" id="island-name" maxlength="12" type="text" placeholder="X" autocomplete="off" />
+        </div>
+        <div id="letter-picker" aria-label="选择小屋，切换时保留草稿"></div>
+        <div class="field-group">
+          <label class="field-label" for="input-to">收信人（To）</label>
+          <input class="field-input" id="input-to" type="text" maxlength="40" placeholder="例如：Dear 小林，" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="input-message">圣诞祝福正文</label>
+          <textarea class="field-textarea" id="input-message" maxlength="240" placeholder="写下你想对 TA 说的话..."></textarea>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="input-from">落款（From）</label>
+          <input class="field-input" id="input-from" type="text" maxlength="40" placeholder="例如：— 在雪夜想你的我" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" id="btn-apply-only" type="button">翻开预览</button>
+          <button class="btn-primary" type="submit">生成贺卡图片</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  
+  <section id="post" hidden role="dialog" aria-label="贺卡图片" aria-modal="true">
+   <div class="sheet"><canvas id="picture" aria-label="当前贺卡的插画、正文与落款"></canvas></div>
+   <p id="hint" role="status"></p>
+   <footer><button id="revise" class="btn-secondary">修改</button><button id="done" class="btn-secondary">回小岛</button><button id="send" class="btn-primary" hidden>站内分享</button></footer>
+  </section>
+  <script defer src="./host.js"></script>
+  <script defer src="./audio.js"></script>
+  <script defer src="./card-light.js"></script>
+  <script defer src="./foil.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./vendor/three.min.js"></script>
+  <script defer src="./music-box.js"></script>
+  <script defer src="./winter-finale.js"></script>
+  <script defer src="./island.js"></script>
+<!--
+Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic (AOETI)
+(astigma@astigmatic.com), with Reserved Font Names "Parisienne"
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting - - in part or in whole - - any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting - - in part or in whole - - any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+The MIT License
+
+Copyright © 2010-2023 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Copyright 2018 The Long Cang Project Authors (https://github.com/googlefonts/longcang)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting - - in part or in whole - - any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2018 The ZCOOL XiaoWei Project Authors (https://github.com/googlefonts/zcool-xiaowei/)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting - - in part or in whole - - any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
+</body>
+</html>

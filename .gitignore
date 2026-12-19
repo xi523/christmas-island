@@ -1,0 +1,23 @@
+# macOS & OS files
+.DS_Store
+._*
+Thumbs.db
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+
+# Large media & raw video footage (not tracked in Git)
+*.mp4
+*.mov
+*.MOV
+*.mkv
+*.avi
+*.zip

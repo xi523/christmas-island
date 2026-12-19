@@ -1,0 +1,291 @@
+@font-face{font-family:SnowTitle;src:url(vendor/title.woff2);font-display:swap}
+@font-face{font-family:Noel;src:url(vendor/greeting.woff2);font-display:swap}
+@font-face{font-family:SnowScript;src:url(vendor/script.woff2)}
+@font-face{font-family:SnowUI;src:url(vendor/ui.woff2)}
+#island{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden;isolation:isolate;z-index:50;color:#fff7da;background:radial-gradient(ellipse at 50% 75%,#b1bfdb,#5776a2 54%,#1b365b 100%);font:16px SnowUI,var(--font-ui);transition:opacity .42s,visibility .42s;touch-action:none}
+body:not(.on-island) #island{visibility:hidden;opacity:0;pointer-events:none}
+.on-island .stage,.on-island .control-dock,.on-island .studio-header{visibility:hidden}
+#sky,#world,#world canvas,#pins{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%}
+#sky,#pins,.island-title{pointer-events:none}
+#world{cursor:grab}
+#world:active{cursor:grabbing}
+#island button,#return-island,#letter-picker button{font:inherit;cursor:pointer;color:inherit;border:none;background:none;transition:background-color .25s,scale .25s}
+#island button:hover{scale:1.06}
+#island button:active{scale:.96}
+#island button:focus-visible{outline:2px solid #ffd585;outline-offset:5px}
+#stamps,#island-actions{position:absolute;top:max(env(safe-area-inset-top),3.6vh);display:flex;height:42px;align-items:center;gap:12px}
+#stamps{left:3.4vw;font:italic 20px Georgia;letter-spacing:2px}
+#island-actions{right:3.4vw}
+#island-actions button,#return-island{border:1px solid #fff5d670;background:#233e651f;border-radius:25px;display:flex;align-items:center;justify-content:center;gap:8px;height:100%;padding:0 17px;letter-spacing:1px}
+#island-actions #sound{padding:0;width:42px}
+#sound[aria-pressed=true],#island-actions button:hover{background-color:#ffefc538}
+.island-title{position:absolute;top:4.3%;width:100%;text-align:center;transition:opacity .4s;text-shadow:0 4px 7px #18294d45}
+.island-title h1{font-weight:400;line-height:1.04;color:#fff5df}
+.island-title div{display:flex;align-items:center;justify-content:center;gap:15px;color:#ffdb93;font:clamp(21px,min(4.1vh,7.6vw),48px)/1.14 Noel,SnowScript,cursive;transform:rotate(-2deg);margin-top:.04em}
+.island-title i{background:currentColor;width:10px;height:15px;clip-path:polygon(50% 0,62% 40%,100% 50%,62% 60%,50% 100%,38% 60%,0 50%,38% 40%)}
+#explore{position:absolute;bottom:max(5.6%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+#explore #zoom{background:#fff5db;color:#794331;box-shadow:0 3px #dbb887,0 7px 16px #182c5038,inset 0 0 0 4px #fff5db,inset 0 0 0 5px #dcb883;display:inline-flex;align-items:center;justify-content:center;gap:16px;height:clamp(43px,6.5vh,62px);padding:0 35px;letter-spacing:.14em;font-size:clamp(17px,2.5vh,22px);border-radius:40px}
+#island .pin{position:absolute;left:0;top:0;width:52px;height:48px;pointer-events:auto;translate:-50% -50%;filter:drop-shadow(0 3px 3px #3d253951);transform-origin:0 0}
+.pin svg{width:76%;animation:float 3s ease-in-out infinite alternate}
+.pin.read .seal{fill:#578879}
+.pin.read svg{opacity:.78}
+.pin span{position:absolute;top:-24px;background:#fff6e4;color:#724330;border-radius:12px;font-size:14px;white-space:nowrap;padding:4px 10px;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .2s;pointer-events:none}
+.pin:hover span,.pin:focus-visible span{opacity:1}
+@keyframes float{to{transform:translateY(-5px) rotate(6deg)}}
+#island.close-up .island-title{opacity:0}
+#island.close-up #explore{background:#2036568f;border-radius:30px;padding:5px;backdrop-filter:blur(8px)}
+#island.close-up #zoom{font-size:16px;padding:0 12px;height:32px;box-shadow:none;letter-spacing:.04em;gap:8px}
+#island.close-up #zoom svg{transform:rotate(180deg);width:16px}
+#return-island{pointer-events:auto;font:15px SnowUI,var(--font-ui);background:#fff9ee;border-color:#dfd2bd;height:34px;color:#715246;letter-spacing:0}
+#letter-picker{display:flex;gap:12px;margin:0 0 14px}
+#letter-picker button{flex:1;background-size:cover;background-position:center 65%;padding-top:44px;line-height:24px;border-radius:6px;overflow:hidden;color:white;text-shadow:0 1px 4px #231509;box-shadow:inset 0 -22px 10px #2e1f226e}
+#letter-picker button[aria-pressed=true]{outline:2px solid #b24847;outline-offset:2px}
+.modal-card{max-height:94dvh;overflow:auto}
+.on-island .paper-grain-overlay{opacity:.095}
+@media(max-width:700px){
+ #stamps,#island-actions{top:max(14px,env(safe-area-inset-top));gap:8px;height:36px}
+ #island-actions #sound,#island-actions #compose{width:36px;padding:0}
+ #compose span{display:none}
+ .island-title{top:11%}
+ #explore{bottom:8%}
+ #island .pin{width:42px;height:44px}
+}
+@media(max-height:560px){
+ .island-title{top:2%}.island-title h1{font-size:8vh}.island-title div{font-size:5vh}
+ #explore{bottom:3%}#explore #zoom{height:36px}
+ #island .pin{width:38px;height:36px}
+ .stage{padding:40px 12px 60px}
+}
+@media(prefers-reduced-motion:reduce){.pin svg{animation:none}}
+#island.close-up #stamps{padding:0 12px}
+#island .pin:hover{scale:1}
+.pin:hover svg{filter:brightness(1.09)}
+#island [hidden]{display:none}
+#pins.fallback-list{display:grid;grid-template-columns:1fr 1fr;gap:14px;top:50%;right:auto;bottom:auto;left:50%;transform:translate(-50%,-50%);width:min(82vw,45vh);height:auto}
+#pins.fallback-list .pin{position:relative;translate:0 0;width:100%;height:auto;aspect-ratio:3/4;border:5px solid ivory;background:center/cover;border-radius:6px;transform-origin:center}
+.fallback-list svg{max-width:42px;position:absolute;bottom:0;right:0}
+#pins.fallback-list .pin:nth-child(1){background-image:url(assets/pastel-scene.webp)}
+#pins.fallback-list .pin:nth-child(2){background-image:url(assets/card-fawn.webp)}
+#pins.fallback-list .pin:nth-child(3){background-image:url(assets/card-snowman.webp)}
+#pins.fallback-list .pin:nth-child(4){background-image:url(assets/card-bear.webp)}
+#return-island{font-family:var(--font-ui)}
+@media(min-width:701px){.island-title{top:3.1%}}
+@media(max-width:700px) and (min-aspect-ratio: 7/10){
+ .island-title{top:3%}
+ .island-title h1{font-size:7vh}
+ .island-title div{font-size:4vh}
+ #explore{bottom:3%}
+}
+@media(max-width:700px) and (max-aspect-ratio:7/10){
+ .island-title{top:10%}
+ #explore{bottom:10%}
+}
+@media(max-width:390px){
+ .modal-actions{gap:6px}
+ .modal-card{padding:18px 16px}
+ .modal-actions button{padding:10px 7px;font-size:13px}
+}
+/* Only the visible paper faces should win hit testing during a 3D tilt. */
+.card-shuffle-wrap,.card-assembly,.card-front-leaf{pointer-events:none}
+.card-front{pointer-events:auto}
+#read-large{display:none;color:#8f3c34;position:fixed;z-index:41;left:50%;transform:translateX(-50%);bottom:12%;padding:9px 20px;background:#fff8ec;border:1px solid #e5d7c0;border-radius:25px;font:16px var(--font-ui)}
+#reader{margin:auto;padding:24px 24px 34px;border:1px solid #dfceba;border-radius:8px;background:#fffbf3;color:#58463b;max-height:83dvh;width:min(89vw,480px);font:18px/1.7 var(--font-letter);box-shadow:0 12px 55px #30211b38;overflow-wrap:anywhere}
+#reader::backdrop{background:#3b30254f;backdrop-filter:blur(4px)}
+#reader form{text-align:right;position:sticky;top:0}
+#reader button{background:#f1e9de;border:none;color:#7e4f48;width:34px;height:34px;font-size:24px;border-radius:50%}
+#reader-text{white-space:pre-wrap;margin:18px 0}
+#reader-sign{text-align:right;color:#95705c}
+@media(max-width:670px),(max-height:560px){
+ body.reading:not(.pure-mode):not(.on-island) #read-large{display:block}
+}
+@media(max-height:660px){
+ #read-large{bottom:80px}
+}
+@media(max-height:560px){
+ #read-large{bottom:auto;top:12px;padding:6px 12px;font-size:14px}
+}
+@media(max-width:450px){
+ #island-actions,#stamps{z-index:2}
+}
+#explore #zoom[hidden]{display:none}
+
+/* A continuous winter landscape behind the miniature and its letters. */
+#sky{position:fixed;top:-14px;right:-14px;bottom:-14px;left:-14px;width:auto;height:auto;pointer-events:none;background:#849aaf url(assets/winter-sky.webp) center/100% 100% no-repeat;transform:translate(var(--dx,0px),var(--dy,0px));transition:filter .62s}
+body:not(.on-island) #sky{filter:blur(2px) saturate(.8) brightness(.92)}
+#sky:after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(ellipse,#fff4df4f,transparent 60%),linear-gradient(#11223633,transparent 40%,#ffe8d32a);opacity:0;transition:opacity .55s}
+body:not(.on-island) #sky:after{opacity:1}
+#island{background:transparent}
+#island-shadow{pointer-events:none;position:absolute;width:min(62vh,74vw);height:6vh;left:50%;top:82%;transform:translateX(-50%);background:radial-gradient(ellipse,#3941679c,transparent 68%);filter:blur(5px)}
+#angles{position:absolute;display:flex;align-items:center;gap:5px;bottom:4.7%;right:3.2%;padding:5px;border-radius:32px;background:#fff8e8eb;color:#70534a;box-shadow:0 3px 1px #b99d80,0 8px 21px #46394d3a}
+#angles button{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#angles svg{width:21px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+#angles[data-active=home] [data-view=home],#angles[data-active=low] [data-view=low],#angles[data-active=top] [data-view=top],#angles button:hover{background:#a7363d;color:ivory}
+#island #stamps,#island #island-actions button,.studio-header #return-island{
+  background-color:#fff6e5;background-image:var(--paper);background-size:240px;background-blend-mode:multiply;
+  border:1px solid #f9efdb;color:#7c3c34;box-shadow:inset 0 0 0 3px #fff5e0, inset 0 0 0 4px #d3a36b77,0 2px 1px #b89e88,0 6px 15px #2a21353d;
+}
+#island #stamps{height:40px;padding:0 16px;border-radius:24px;font-size:17px;letter-spacing:1px;gap:9px}
+#island #sound[aria-pressed=true]{background:#af3744;color:ivory;box-shadow:0 3px 1px #6d2631,inset 0 0 0 3px #b43a44,inset 0 0 0 4px #ffda9abb}
+#sound[aria-pressed=false]:after{position:absolute;content:'';width:22px;height:2px;background:#944e40;transform:rotate(-42deg);box-shadow:0 1px 0 #fff4dc}
+#sound{position:relative}
+#island:not(.close-up) #zoom{
+  background-color:#ae3340;background-image:var(--paper);background-blend-mode:multiply;background-size:220px;
+  color:#fff7e0;border:1px solid #9f3434;box-shadow:0 4px 0 #7f3031,0 9px 18px #422c324d,inset 0 0 0 4px #af3640,inset 0 0 0 5px #ffcf94;
+}
+.island-title h1{text-shadow:0 1px 0 #e2ba8166,0 3px 7px #162b52a6,0 0 18px #14264166}
+.island-title div{color:#ffe1a3}
+#island .pin svg{width:81%;filter:drop-shadow(0 1px 0 #95532c)}
+#island .pin.read svg{opacity:.93}
+#island .pin span{font-family:var(--font-ui)}
+#island .pin:hover svg{filter:brightness(1.11)}
+#island #angles[hidden]{display:none}
+.card-face:after,.letter-sheet:before{pointer-events:none}
+.card-front,.card-inside-left,.letter-sheet{background-image:var(--paper);background-blend-mode:multiply;background-size:300px}
+.card-front{background-color:#fffaf3;box-shadow:0 2px 0 #cfbca8,0 6px 6px #45395136,12px 26px 44px -12px #26263a85}
+.card-inside-left,.card-inside-right{box-shadow:0 2px 0 #c3ac96,0 12px 20px -10px #30314143,2px 26px 46px -10px #31273170}
+.letter-sheet{background-color:#fffdf5}
+.letter-message{line-height:1.72}
+@media(max-width:700px) {
+  .letter-sheet{padding:16px 18px 14px;gap:6px}
+  .letter-message{font-size:15px;line-height:1.58}
+  .letter-to{margin-bottom:8px}
+  .letter-sign{margin-top:10px}
+}
+.card-inside-left:before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;background:var(--paper) center/270px;mix-blend-mode:multiply;pointer-events:none;opacity:.85}
+.window-frame{border-radius:7px;outline:1px solid #b89a6975;outline-offset:5px}
+.card-shuffle-wrap.shuffle-out-up{transform:translateY(-36vh) rotate(-8deg) translateZ(40px)}
+.card-shuffle-wrap.shuffle-out-down{transform:translateY(36vh) rotate(8deg) translateZ(40px)}
+.card-shuffle-wrap.shuffle-in-from-bottom{transform:translateY(31vh) rotate(-8deg)}
+.card-shuffle-wrap.shuffle-in-from-top{transform:translateY(-31vh) rotate(8deg)}
+.control-dock{background:#fff8ebf5;box-shadow:0 3px 1px #c0a78b,0 10px 26px #4e364234}
+@media(max-aspect-ratio:1/1){
+ #sky{background-size:116% 100%}
+ #angles{right:auto;left:50%;transform:translateX(-50%);bottom:23%;padding:3px;gap:3px}
+ #angles button{width:32px;height:32px}
+ #island.close-up #angles{bottom:17%}
+ #island-shadow{top:70%}
+}
+@media(max-width:700px){#island #stamps{height:35px;font-size:15px;gap:6px;padding:0 11px}#stamps svg{width:18px}}
+@media(max-aspect-ratio:1/1) and (min-aspect-ratio: 2/3){
+ #angles,#island.close-up #angles{left:auto;right:3vw;bottom:5%;transform:none}
+ #island.close-up #angles{bottom:14%}
+}
+@media(max-height:560px){
+ #angles{padding:3px}
+ #angles button{width:30px;height:30px}
+ #angles svg{width:17px}
+}
+.window-glass-sheen{background:linear-gradient(117deg,transparent 16%,#ffffff38 46%,#ffffff0d 53%,transparent 73%) var(--glint,50%) 0/190% 100%}
+#island .pin{touch-action:none}
+@media(min-aspect-ratio:2/1){#sky{background-size:100% 115%}}
+@media(max-width:560px) and (min-aspect-ratio:2/3){#angles{bottom:14%}#island.close-up #angles{bottom:18%}}
+
+:root{--font-script:SnowScript,"Caveat","Long Cang","LXGW WenKai",cursive}
+#angles button{position:relative}
+@media(hover:hover){
+  #angles button:hover:after{content:attr(aria-label);font:14px var(--font-ui);color:#653f36;position:absolute;bottom:46px;background:#fff7e4;padding:6px 10px;border-radius:8px;box-shadow:0 3px 8px #24243230;white-space:nowrap}
+}
+#island.close-up #angles{z-index:2}
+#island.close-up #stamps,#island.close-up #island-actions{z-index:2}
+@media(max-width:560px) and (min-aspect-ratio:2/3) and (max-height:630px){
+  #angles,#island.close-up #angles{right:8px;bottom:46%;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){
+ #island,.card-shuffle-wrap,#sky,.island-title{transition:none}
+ .card-shuffle-wrap[class*=shuffle-]{transform:none}
+}
+@media(max-aspect-ratio:4/5){
+  #sky{top:-8px;right:-8px;bottom:-8px;left:-8px;background-image:url(assets/winter-portrait.webp);background-size:100% 100%;transform:translate(calc(var(--dx,0px)*.4),calc(var(--dy,0px)*.5))}
+}
+
+/* Allow space for the recipient between the corner controls. */
+.island-title h1 {
+  font-family:SnowTitle,"LXGW WenKai","Kaiti SC","STKaiti",var(--font-ui);
+  font-size:calc(min(7.9vh,6.35vw,92px) * var(--title-fit,1));
+  letter-spacing:.064em;
+  padding-left:.064em;
+  white-space:nowrap;
+}
+@media(max-width:700px) and (max-aspect-ratio: 7/10){
+  .island-title h1{font-size:calc(min(6.7vh,11.4vw) * var(--title-fit,1))}
+}
+@media(max-width:700px) and (min-aspect-ratio:7/10){
+  .island-title h1{font-size:calc(min(7.9vh,5.65vw) * var(--title-fit,1))}
+}
+.card-lustre{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;width:100%;height:100%;z-index:10;border-radius:inherit}
+#window-frame>.card-lustre{z-index:7}
+.letter-sheet>.card-lustre{z-index:2;opacity:.45}
+#stage{touch-action:none}
+body.is-holding-card #stage,body.is-holding-card #stage *{cursor:grabbing!important}
+.card-front-footer,.letter-sheet{cursor:grab}
+#stage .letter-body-wrap{cursor:pointer}
+#stage .letter-body-wrap.scrollable{cursor:auto}
+#stage .window-glass-sheen{background:linear-gradient(124deg,#fff1,transparent 34%,transparent 80%,#ffe9bd15)}
+#scene-canvas{pointer-events:none}
+.card-front{box-shadow:0 2px #c5ac9b,0 5px 5px #45395124,10px calc(25px + var(--raise,0px)) calc(40px + var(--raise,0px)) -10px #28263885}
+.card-inside-right,.card-inside-left{box-shadow:0 2px #bc9f88,0 9px 15px -9px #44304033,2px calc(20px + var(--raise,0px)) 38px -10px #2e283d75}
+#stage .letter-body-wrap{touch-action:none}
+#stage .letter-body-wrap.scrollable{touch-action:pan-y}
+.letter-sheet:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;background:linear-gradient(var(--paper-light,116deg),#fff7dd18,transparent 52%,#6037180c)}
+
+#window-frame.is-clear{cursor:grab}
+#window-frame.is-clear .wipe-cursor{opacity:0}
+
+@media (min-width:701px) and (max-width:860px){
+  #island-actions #compose{width:42px;padding:0}
+  #compose span{display:none}
+}
+.island-title h1 .initial{font:normal .92em/1 Noel,SnowTitle,cursive;vertical-align:.025em;padding-inline:.055em}
+
+#island.approaching{pointer-events:none}
+#island.approaching *{pointer-events:none!important}
+#island.approaching .island-title,#island.approaching #pins,#island.approaching #angles,#island.approaching #stamps,#island.approaching #explore,#island.approaching #island-actions{opacity:0;transition:opacity .23s}
+#island.approaching::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;background:radial-gradient(ellipse,#fff8de,#ffeedd 46%,#ecd7b4);opacity:var(--warmth,0)}
+#island #stamps{font-family:Georgia,serif;font-style:italic}
+#island #stamps:disabled{pointer-events:none}
+#stamps:disabled .replay-mark{display:none}
+#island #wish-actions{position:absolute;left:3.4vw;top:max(env(safe-area-inset-top),3.6vh);display:flex;gap:10px;z-index:3}
+#island #wish-actions[hidden],#winter-wish[hidden],#island.wish #stamps,#island.wish #compose,#island.wish #angles,#island.wish #pins,#island.wish #explore{display:none}
+#island #wish-actions button{display:grid;place-items:center;height:40px;padding:0 16px;border-radius:40px;background:#fff6e5 var(--paper) center/250px;color:#793931;box-shadow:inset 0 0 0 3px #fff5e0,inset 0 0 0 4px #d3a36b77,0 2px 1px #b89e88,0 6px 15px #2a21353d;font:15px "Kaiti SC",serif}
+#island #wish-actions #wish-replay{width:40px;padding:0}
+@font-face{font-family:SnowWish;src:url(vendor/wish.woff2);font-display:swap}
+#island:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;opacity:0;transition:opacity 1s;
+  background:radial-gradient(ellipse at 50% 38%,#12294cca,transparent 67%),linear-gradient(#10274752,#10336165 47%,#30477822 77%,transparent)}
+#island.wish:before{opacity:1}
+#island.wish .island-title{opacity:0}
+#island.wish #world{pointer-events:none;transform:translateY(25vh) scale(.54);animation:make-room 1.65s cubic-bezier(.22,.61,.18,1) both}
+@keyframes make-room{from{transform:translateY(0) scale(1)}}
+#wish-snow{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;pointer-events:none}
+#island.wish #island-actions{z-index:3}
+#island.wish~.toast{visibility:hidden}
+#winter-wish{position:absolute;left:0;right:0;top:40%;transform:translateY(-50%);text-align:center;pointer-events:none;
+  font:normal min(7.15vh,7vw,88px)/1.42 SnowWish,"Kaiti SC",serif;white-space:nowrap;
+  letter-spacing:.055em;padding-left:.48em;color:#ffefbf;
+  text-shadow:0 2px 4px #162641,0 0 21px #ffda7b63}
+#winter-wish span{display:block;opacity:0}
+#winter-wish span:first-of-type{font-size:.79em;color:#fff7e9;letter-spacing:.105em}
+
+.wish-crest{position:absolute;bottom:calc(100% + min(1.9vh,4vw));left:0;right:0;display:flex;align-items:center;justify-content:center;gap:.28em;color:#ffe5a7;opacity:0}
+.wish-crest:before,.wish-crest:after{content:"";width:1.45em;height:1px;background:linear-gradient(90deg,transparent,#ffe3a7)}
+.wish-crest:after{transform:scaleX(-1)}
+.wish-crest svg{width:min(6.6vh,11vw);filter:drop-shadow(0 0 6px #ffc76596)}
+#island.wish::after{content:"";pointer-events:none;position:absolute;top:0;right:0;bottom:0;left:0;
+  background:radial-gradient(ellipse at 50% 28%,#020921f2 0%,#0d193ab3 47%,#16254429 83%,transparent);
+  opacity:var(--twilight,0);z-index:-1}
+@media(max-aspect-ratio:4/5){
+  #island.wish #world{transform:translateY(23vh) scale(.7)}
+  #winter-wish{font-size:7.35vw}
+}
+@media(max-aspect-ratio:3/5){#island.wish #world{transform:translateY(21vh) scale(.88)}}
+@media(max-width:700px){
+ #island #wish-actions{top:max(14px,env(safe-area-inset-top));gap:7px}
+ #island #wish-actions button{height:35px;font-size:14px;padding:0 12px}
+ #island #wish-actions #wish-replay{width:35px}
+}
+@media(max-height:560px) and (max-width:700px){#island #wish-actions #wish-back{font-size:0;width:35px;padding:0}#wish-back:after{content:'←';font-size:18px}}
+@media(prefers-reduced-motion:reduce){#winter-wish span,.wish-crest,#island.wish #world{animation:none}}
+#island.walking #world,#island.walking #pins,#island.walking #angles,#island.walking #stamps,#island.walking #explore,#island.walking #island-actions,#island.walking .island-title{pointer-events:none;opacity:0;transition:opacity .25s}
+#island.walking #world{opacity:1}
+#island.walking .pin{pointer-events:none}
+#island.star-view .island-title,#island.star-view #pins,#island.star-view #compose,#island.star-view #stamps,#island.star-view #angles{display:none}
+#island.star-view #explore{z-index:2;bottom:max(4%,env(safe-area-inset-bottom))}

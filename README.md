@@ -4,6 +4,17 @@
 
 - **在线体验**：https://xi523.github.io/christmas-island/
 
+## 画面预览
+
+### 3D 圣诞小岛
+![3D 圣诞小岛全景](./docs/island-overview.jpg)
+
+### 雾面擦霜贺卡 & 立体翻页信笺
+
+| 雾面玻璃擦霜贺卡封面 | 立体翻页圣诞信笺内页 |
+| :---: | :---: |
+| ![雾面玻璃擦霜贺卡封面](./docs/card-front.jpg) | ![立体翻页圣诞信笺内页](./docs/card-open.jpg) |
+
 ## 功能亮点
 
 - **3D 可探索雪岛**：基于 Three.js 构建，支持上下左右拖动旋转、切换视角（低角度 / 初始视角 / 俯瞰）、点击雪地漫步，以及近距离欣赏树顶星饰。
@@ -43,7 +54,8 @@ npx serve .
 ├── island.css          # 3D 小岛界面样式
 ├── mobile.css          # 移动端响应式适配
 ├── assets/             # 冬日插画素材（WebP）
-└── vendor/             # 本地内置 Three.js 与开源字体（OFL 协议）
+├── vendor/             # 本地内置 Three.js 与开源字体（OFL 协议）
+└── docs/               # README 预览截图
 ```
 
 ## 字体许可
